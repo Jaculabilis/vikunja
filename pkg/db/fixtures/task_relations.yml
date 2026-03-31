@@ -84,3 +84,18 @@
   relation_kind: 'related'
   created_by_id: 1
   created: 2018-12-01 15:13:12
+# Blocked relations for filter tests:
+# Task 3 is blocked by task 1 (task 1 is NOT done → task 3 is actively blocked)
+- id: 15
+  task_id: 3
+  other_task_id: 1
+  relation_kind: 'blocked'
+  created_by_id: 1
+  created: 2018-12-01 15:13:12
+# Task 4 is blocked by task 2 (task 2 IS done → task 4 is NOT actively blocked)
+- id: 16
+  task_id: 4
+  other_task_id: 2
+  relation_kind: 'blocked'
+  created_by_id: 1
+  created: 2018-12-01 15:13:12

@@ -47,6 +47,7 @@ export const AVAILABLE_FILTER_FIELDS = [
 	'done',
 	'priority',
 	'percentDone',
+	'blocked',
 ]
 
 export const FILTER_OPERATORS = [

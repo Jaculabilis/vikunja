@@ -362,6 +362,14 @@ func getNativeValueForTaskField(fieldName string, comparator taskFilterComparato
 		return nil, valueSlice, nil
 	}
 
+	if fieldName == taskPropertyBlocked {
+		val, err := strconv.ParseBool(value)
+		if err != nil {
+			return nil, nil, ErrInvalidTaskFilterValue{Field: fieldName, Value: value}
+		}
+		return nil, val, nil
+	}
+
 	field, ok := reflect.TypeOf(&Task{}).Elem().FieldByName(realFieldName)
 	if !ok {
 		return nil, nil, ErrInvalidTaskField{TaskField: fieldName}

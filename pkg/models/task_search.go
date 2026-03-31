@@ -160,6 +160,7 @@ func getOrderByDBStatement(opts *taskSearchOptions) (orderby string, err error) 
 	return
 }
 
+//nolint:gocyclo
 func convertFiltersToDBFilterCond(rawFilters []*taskFilter, includeNulls bool) (filterCond builder.Cond, err error) {
 
 	var dbFilters = make([]builder.Cond, 0, len(rawFilters))
@@ -176,6 +177,36 @@ func convertFiltersToDBFilterCond(rawFilters []*taskFilter, includeNulls bool) (
 				return nil, err
 			}
 			dbFilters = append(dbFilters, nestedDBFilters)
+			dbFilterJoins = append(dbFilterJoins, f.join)
+			continue
+		}
+
+		if f.field == taskPropertyBlocked {
+			if f.comparator != taskFilterComparatorEquals && f.comparator != taskFilterComparatorNotEquals {
+				return nil, ErrInvalidTaskFilterComparator{Comparator: f.comparator}
+			}
+
+			blockedValue, _ := f.value.(bool)
+
+			blockedSubQuery := builder.
+				Select("1").
+				From("task_relations").
+				Join("INNER", "tasks blockers", "blockers.id = task_relations.other_task_id").
+				Where(builder.Expr("task_relations.task_id = tasks.id")).
+				And(builder.Eq{"task_relations.relation_kind": string(RelationKindBlocked)}).
+				And(builder.Eq{"blockers.done": false})
+
+			useExists := (f.comparator == taskFilterComparatorEquals && blockedValue) ||
+				(f.comparator == taskFilterComparatorNotEquals && !blockedValue)
+
+			var filter builder.Cond
+			if useExists {
+				filter = builder.Exists(blockedSubQuery)
+			} else {
+				filter = builder.NotExists(blockedSubQuery)
+			}
+
+			dbFilters = append(dbFilters, filter)
 			dbFilterJoins = append(dbFilterJoins, f.join)
 			continue
 		}

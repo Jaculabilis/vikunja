@@ -318,4 +318,35 @@ func TestParseFilter(t *testing.T) {
 		_, err := getTaskFiltersFromFilterString("due_date = no", "UTC")
 		require.Error(t, err)
 	})
+	t.Run("blocked filter true", func(t *testing.T) {
+		result, err := getTaskFiltersFromFilterString("blocked = true", "UTC")
+
+		require.NoError(t, err)
+		require.Len(t, result, 1)
+		assert.Equal(t, "blocked", result[0].field)
+		assert.Equal(t, taskFilterComparatorEquals, result[0].comparator)
+		assert.Equal(t, true, result[0].value)
+	})
+	t.Run("blocked filter false", func(t *testing.T) {
+		result, err := getTaskFiltersFromFilterString("blocked = false", "UTC")
+
+		require.NoError(t, err)
+		require.Len(t, result, 1)
+		assert.Equal(t, "blocked", result[0].field)
+		assert.Equal(t, taskFilterComparatorEquals, result[0].comparator)
+		assert.Equal(t, false, result[0].value)
+	})
+	t.Run("blocked filter not equals", func(t *testing.T) {
+		result, err := getTaskFiltersFromFilterString("blocked != true", "UTC")
+
+		require.NoError(t, err)
+		require.Len(t, result, 1)
+		assert.Equal(t, "blocked", result[0].field)
+		assert.Equal(t, taskFilterComparatorNotEquals, result[0].comparator)
+		assert.Equal(t, true, result[0].value)
+	})
+	t.Run("blocked filter invalid value", func(t *testing.T) {
+		_, err := getTaskFiltersFromFilterString("blocked = notabool", "UTC")
+		require.Error(t, err)
+	})
 }
